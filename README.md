@@ -2,6 +2,12 @@
 
 在本地把 Stata、Python statsmodels 和 R 的回归输出整理成可核对、可编辑的学术三线表，并导出 Word、PNG、LaTeX 或 Markdown。RegTab 不执行回归，也不会补造原文没有的统计量。
 
+## 快速上手
+
+1. 按下方说明启动 Web 版。第一次试用，可以点击页面上的「查看示例」，或选用仓库里的[示例输出](samples/)。
+2. 粘贴完整的英文回归输出：Stata 单方程系数表、Python statsmodels 的回归摘要，或 R 的 `summary(lm/glm)` 输出。
+3. 点击「解析并生成表格」，对照原文核对系数、标准误和 p 值，再导出所需格式。Web 版在浏览器内本地解析，无需上传回归数据。
+
 ## 三个入口
 
 - **Web**：在仓库根目录运行 `python -m http.server 8931 --bind 127.0.0.1`，打开 http://127.0.0.1:8931/ 。Windows 也可运行 `run-regtab.cmd`。
@@ -36,6 +42,10 @@ node tools/widget-smoke.mjs http://127.0.0.1:8931
 ```
 
 测试仅使用随库提供的脱敏示例。解析结果应保留原文精度；例如输出中的 `p = 0.000` 并不表示真实 p 值是零。
+
+## 反馈问题
+
+欢迎在 [GitHub Issues](https://github.com/Jimmeebingo/regtab-open/issues) 反馈。请注明使用的是 Web、桌面端还是速贴板，并附上复现步骤；如遇到解析异常，请使用脱敏示例，不要上传未公开数据。
 
 ## 贡献者和许可证
 
