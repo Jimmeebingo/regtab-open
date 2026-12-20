@@ -1,0 +1,11 @@
+.DS_Store
+.env*
+node_modules/
+target/
+dist-web/
+dist/
+dist-app/
+__pycache__/
+*.exe
+*.log
+!samples/*.log

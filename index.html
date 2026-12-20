@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="把标准英文 Stata 单方程系数表、Python statsmodels 回归摘要或 R summary(lm/glm) 输出整理为可核对的三线表，并在浏览器本地导出可编辑 Word。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='8'%20fill='%23006af1'/%3E%3Cpath%20d='M8%209h16M8%2023h16M11%2019v-4m5%204v-7m5%207v-5'%20stroke='%23fff'%20stroke-width='1.8'%20stroke-linecap='round'/%3E%3C/svg%3E">
+  <title>RegTab · Stata/Python/R 回归输出转 Word 三线表</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./src/table-interaction.css">
+</head>
+<body>
+  <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-logo" viewBox="0 0 24 24"><path d="M4 5h16M5 19h14M7 15v-3m5 3V9m5 6v-4"/></symbol>
+    <symbol id="icon-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="icon-book" viewBox="0 0 24 24"><path d="M12 5v15m0-14C9 3 6 4 3 5v14c3-1 6-2 9 1 3-3 6-2 9-1V5c-3-1-6-2-9 1Z"/></symbol>
+    <symbol id="icon-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 2.5 6.2M3 5v7h7m2-5v5l3 2"/></symbol>
+    <symbol id="icon-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1.5 1-1.5 1.5-1.5 2m0 3h.01"/></symbol>
+    <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20.9 14a8.7 8.7 0 0 1-11-11 9.2 9.2 0 1 0 11 11Z"/></symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></symbol>
+    <symbol id="icon-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5m-4 4a8 8 0 0 0 14 5l3-3m0 5v-5h-5"/></symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="icon-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="icon-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="icon-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4m-9 4h6m-6 4h6"/></symbol>
+    <symbol id="icon-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m21 15-5-5L6 20"/></symbol>
+    <symbol id="icon-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="7" y="7" width="13" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="icon-sliders" viewBox="0 0 24 24"><path d="M3 5h4m4 0h10M3 12h10m4 0h4M3 19h4m4 0h10"/><circle cx="9" cy="5" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="19" r="2"/></symbol>
+    <symbol id="icon-layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="icon-clipboard" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="5" rx="1.4"/><path d="M9 12h6m-6 4h4"/></symbol>
+    <symbol id="icon-wand" viewBox="0 0 24 24"><path d="m4 20 11-11 2 2L6 22zM17 2v5m-2.5-2.5h5M7 4v5M4.5 6.5h5m10 8v5m-2.5-2.5h5"/></symbol>
+    <symbol id="icon-inspect" viewBox="0 0 24 24"><path d="M10 20H4V3h14v7M8 7h6m-6 4h2"/><circle cx="15.5" cy="15.5" r="4.5"/><path d="m19 19 3 3"/></symbol>
+    <symbol id="icon-export" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M4 13v8h16v-8"/></symbol>
+    <symbol id="icon-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></symbol>
+    <symbol id="icon-offline" viewBox="0 0 24 24"><path d="M3 5c4.6-3 13.4-3 18 0m-16 5a12 12 0 0 1 14 0M8 14a6 6 0 0 1 8 0m-4 4h.01"/></symbol>
+    <symbol id="icon-device" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M2 20h20"/></symbol>
+    <symbol id="icon-cloud" viewBox="0 0 24 24"><path d="M19 17a4 4 0 0 0-2-7 5 5 0 0 0-8-4M6 8a4.5 4.5 0 0 0 0 9h8M3 3l18 18"/></symbol>
+    <!-- Lucide icons, see src/LUCIDE-LICENSE.txt. -->
+    <symbol id="icon-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.173a2 2 0 0 0-.5.853l-1.32 4.352a.5.5 0 0 0 .623.623l4.352-1.32a2 2 0 0 0 .853-.5zM15 5l4 4"/></symbol>
+    <symbol id="icon-restore" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 9 9 9 9 0 0 1-6.74-3.04L3 15m0 6v-6h6"/></symbol>
+    <symbol id="icon-cancel" viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></symbol>
+    <symbol id="icon-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+    <symbol id="icon-locate" viewBox="0 0 24 24"><path d="M4 7V4h3m10 0h3v3m0 10v3h-3m-10 0H4v-3m3-5h10"/></symbol>
+    <symbol id="icon-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M10 9v11"/></symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V3h8v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="icon-percent" viewBox="0 0 24 24"><path d="M5 19 19 5"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></symbol>
+    <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+  <div class="ambience" aria-hidden="true">
+    <div class="ambience-field"></div>
+    <div class="ambience-reflection"></div>
+    <svg class="ambience-ribbon" viewBox="0 0 1600 390" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="ribbon-fill" x1="0" x2=".4" y1="0" y2="1">
+          <stop stop-color="var(--ribbon-blue)" stop-opacity=".6"/><stop offset=".68" stop-color="var(--ribbon-blue)" stop-opacity=".15"/><stop offset="1" stop-color="var(--ribbon-white)" stop-opacity=".75"/>
+        </linearGradient>
+        <linearGradient id="ribbon-edge">
+          <stop stop-color="var(--ribbon-white)" stop-opacity="0"/><stop offset=".44" stop-color="var(--ribbon-white)"/><stop offset=".77" stop-color="var(--ribbon-white)" stop-opacity=".16"/><stop offset="1" stop-color="var(--ribbon-white)" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="ribbon-steep" x1="0" x2=".82" y1=".75" y2=".04">
+          <stop stop-color="var(--ribbon-blue)" stop-opacity="0"/><stop offset=".64" stop-color="var(--ribbon-white)" stop-opacity=".85"/><stop offset="1" stop-color="var(--ribbon-white)" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#ribbon-fill)" d="M92 0C331 12 385 117 646 154S929 49 1117 6L1290 0Z"/>
+      <path fill="none" stroke="url(#ribbon-edge)" stroke-width="2.4" d="M92 0C331 12 385 117 646 154S929 49 1117 6"/>
+      <path fill="url(#ribbon-steep)" d="M845 333C1019 170 1136 15 1420 0H1600V11C1286-5 1173 92 1046 201Z"/>
+    </svg>
+  </div>
+
+  <header class="app-nav">
+    <div class="nav-inner glass">
+      <button class="nav-brand" type="button" data-view-target="home">
+        <span class="brand-logo"><svg class="icon" aria-hidden="true"><use href="#icon-logo"></use></svg></span>
+        <span><strong>RegTab</strong><small>回归结果三线表生成工具</small></span>
+      </button>
+      <nav class="nav-menu" aria-label="主导航">
+        <span class="nav-indicator" aria-hidden="true"></span>
+        <button class="nav-item is-active" type="button" data-view-target="home" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#icon-home"></use></svg>首页</button>
+        <button class="nav-item" type="button" data-view-target="guide"><svg class="icon" aria-hidden="true"><use href="#icon-book"></use></svg>使用指南</button>
+        <button class="nav-item" type="button" data-view-target="history"><svg class="icon" aria-hidden="true"><use href="#icon-history"></use></svg>历史记录</button>
+        <button class="nav-item" type="button" data-view-target="faq"><svg class="icon" aria-hidden="true"><use href="#icon-help"></use></svg>常见问题</button>
+      </nav>
+      <div class="nav-end">
+        <p class="privacy-note"><svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg>文本仅在当前浏览器内存处理，不上传、不持久化。</p>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深浅色主题" aria-pressed="false">
+          <svg class="icon icon-sun" aria-hidden="true"><use href="#icon-sun"></use></svg><svg class="icon icon-moon" aria-hidden="true"><use href="#icon-moon"></use></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <section id="view-home" class="view home" aria-labelledby="home-title">
+      <header class="view-lead">
+        <div>
+          <p class="eyebrow">RegTab / Regression Tables</p>
+          <h1 id="home-title">从回归输出，到学术三线表。</h1>
+          <p>粘贴统计软件原始输出，核对并导出论文所需的表格。</p>
+        </div>
+        <div class="software-labels"><span>Stata</span><span>Python</span><span>R</span><small>本地解析 · 无网络请求</small></div>
+      </header>
+
+      <div class="cols">
+        <section class="sheet glass input-sheet" aria-labelledby="input-heading">
+          <div class="sheet-head">
+            <div class="sheet-title"><span class="idx" aria-hidden="true">01</span><h2 id="input-heading">粘贴回归输出</h2></div>
+          </div>
+          <p class="sub">支持英文 Stata 单方程系数表、Python statsmodels 标准摘要和 R summary(lm/glm)。</p>
+          <p class="input-hint"><svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg><span>默认不显示显著性星号和自动表注，可在「调整展示」开启；p 值始终保留。</span><button id="view-examples-button" class="example-open" type="button" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#icon-book"></use></svg>查看示例</button></p>
+
+          <label class="sr-only" for="source-input">Stata、statsmodels 或 R 回归输出原文</label>
+          <div class="editor">
+            <div class="editor-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="editor-source-label">回归输出原文</span><span class="plain-label">纯文本</span></div>
+            <div class="editor-body">
+              <div id="editor-gutter" class="editor-gutter" aria-hidden="true"></div>
+              <div id="editor-line" class="editor-line" aria-hidden="true"></div>
+              <textarea id="source-input" autocomplete="off" spellcheck="false" wrap="off" aria-describedby="source-empty editor-limit" placeholder="请粘贴完整的英文单模型回归输出：&#10;Stata：从 . regress / . logit 等命令开始，到系数表结束；&#10;Python statsmodels：从 OLS/GLM Regression Results 标题开始，到系数表结束；&#10;R：从 Call: 开始，到 Signif. codes 或残差信息结束。&#10;需包含变量名、Coef./Estimate、Std. Err./Std. Error、t/z 值和 p 值。"></textarea>
+              <div id="editor-token" aria-hidden="true" hidden></div>
+              <div class="source-empty" id="source-empty">
+                <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#icon-clipboard"></use></svg></span>
+                <strong>粘贴回归分析原始输出</strong>
+                <span>支持 Stata、Python statsmodels、R summary</span>
+                <small>Stata：从 . regress / . logit 等命令至系数表结束；<br>Python statsmodels：从 OLS/GLM Regression Results 至系数表结束；<br>R：从 Call: 至 Signif. codes 或残差信息结束。<br>需包含变量名、Coef./Estimate、Std. Err./Std. Error、t/z 值和 p 值。</small>
+                <small><kbd>Ctrl + V</kbd> 粘贴内容，或直接拖入文本文件。</small>
+              </div>
+            </div>
+          </div>
+          <div class="editor-meta">
+            <span id="editor-limit">上限 200 KB · 50 个系数项</span></div>
+
+          <div class="source-recognition">
+            <span id="detected-source" class="source-chip">来源识别：尚未解析</span>
+          </div>
+          <div class="source-actions" role="group" aria-label="回归输出操作">
+            <button id="clear-input-button" class="control" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg>清空</button>
+          </div>
+          <button id="parse-button" class="control primary" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#icon-play"></use></svg><span>解析并生成表格</span></button>
+          <section class="diagnostics-panel" aria-labelledby="diagnostics-heading">
+            <h3 id="diagnostics-heading">查看诊断</h3>
+            <ul id="diagnostics" class="diagnostics" aria-label="解析诊断"></ul>
+          </section>
+          <p id="source-line-output" class="source-line" aria-live="polite"></p>
+          <p id="status" class="status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="sheet glass preview-sheet" aria-labelledby="preview-heading">
+          <div class="sheet-head">
+            <div class="sheet-title"><span class="idx" aria-hidden="true">02</span><h2 id="preview-heading">核对三线表</h2></div>
+          </div>
+          <p class="sub">确认表格内容与统计口径，再选择所需格式导出。</p>
+          <div id="parse-animation" class="parse-animation is-idle">
+            <button type="button" class="pa-summary" id="pa-summary" aria-expanded="false" aria-controls="pa-steps">
+              <span class="pa-mark" aria-hidden="true">
+                <svg class="pa-ring" viewBox="0 0 32 32" fill="none"><circle class="pa-ring-track" cx="16" cy="16" r="13"/><circle class="pa-ring-arc" cx="16" cy="16" r="13"/></svg>
+                <svg class="pa-check" viewBox="0 0 32 32" fill="none"><circle class="pa-check-circle" cx="16" cy="16" r="14"/><path class="pa-check-path" d="m9.5 16.5 4.3 4.3 8.7-9.6"/></svg>
+                <svg class="pa-fail" viewBox="0 0 32 32" fill="none"><circle class="pa-fail-circle" cx="16" cy="16" r="14"/><path class="pa-fail-path" d="m11.5 11.5 9 9m0-9-9 9"/></svg>
+              </span>
+              <span class="pa-text" id="pa-text" aria-live="polite">等待输入回归数据</span>
+              <span class="pa-time" id="pa-time" aria-hidden="true" hidden></span>
+              <svg class="icon disclosure-arrow" aria-hidden="true"><use href="#icon-chevron"></use></svg>
+            </button>
+            <div class="pa-steps" id="pa-steps" inert><div class="pa-steps-inner"><ol class="pa-steps-list" id="pa-steps-list"></ol></div></div>
+          </div>
+
+          <section class="settings-panel" aria-labelledby="settings-heading">
+            <div class="settings-head">
+              <h3 id="settings-heading"><svg class="icon" aria-hidden="true"><use href="#icon-sliders"></use></svg>调整展示</h3>
+            </div>
+            <div class="settings-grid">
+              <fieldset class="field-picker" aria-describedby="field-availability">
+                <legend class="sr-only">表格内容</legend>
+                <div class="field-picker-body">
+                  <span class="field-picker-title" aria-hidden="true">表格内容</span>
+                  <div class="field-options">
+                    <label class="field-option"><input type="checkbox" data-table-field="coefficient" checked>系数</label>
+                    <label class="field-option"><input type="checkbox" data-table-field="standardError" checked>标准误</label>
+                    <label class="field-option"><input type="checkbox" data-table-field="statistic">t/z 值</label>
+                    <label class="field-option"><input type="checkbox" data-table-field="pValue" checked>p 值</label>
+                    <label class="field-option"><input type="checkbox" data-table-field="r2">R²</label>
+                    <label class="field-option"><input type="checkbox" data-table-field="adjR2">调整 R²</label>
+                    <label class="field-option"><input type="checkbox" data-table-field="n" checked>N（样本量）</label>
+                  </div>
+                  <select id="table-border" class="segmented" aria-label="表格边框"><option value="three-line">三线表</option><option value="grid">全框线</option></select>
+                  <p id="field-availability" class="field-help" aria-live="polite">默认显示系数、标准误、p 值和 N；其余项目按需勾选。</p>
+                </div>
+              </fieldset>
+              <label class="field title-field">表题<input id="table-title" type="text" value="回归结果" maxlength="120"></label>
+              <label class="field decimals-field">小数位<input id="decimal-places" type="number" value="3" min="0" max="6" step="1"></label>
+              <label class="strict-option" title="p 值精度跨越显著性阈值时不给星">
+                <input id="significance-strict" type="checkbox" role="switch" aria-describedby="strict-info" disabled>
+                <span class="strict-switch" aria-hidden="true"></span><span>严格模式</span>
+              </label>
+              <span id="strict-info" class="sr-only">p 值精度跨越显著性阈值时不给星；开启显著性星号后可用。</span>
+              <div class="display-toggles" role="group" aria-label="表格附加信息">
+                <label class="strict-option" title="关闭后仍保留 p 值">
+                  <input id="show-significance-stars" type="checkbox" role="switch" aria-describedby="show-stars-info">
+                  <span class="strict-switch" aria-hidden="true"></span><span>显示显著性星号</span>
+                </label>
+                <span id="show-stars-info" class="sr-only">默认关闭；关闭显著性星号不会隐藏 p 值。</span>
+                <label class="strict-option" title="控制星号口径、标准误与精度等自动说明">
+                  <input id="show-auto-note" type="checkbox" role="switch" aria-describedby="show-note-info">
+                  <span class="strict-switch" aria-hidden="true"></span><span>显示自动表注</span>
+                </label>
+                <span id="show-note-info" class="sr-only">默认关闭；手动补充的表注不受影响。</span>
+              </div>
+              <div class="note-entry-block">
+                <label class="note-label" for="table-note">补充表注</label>
+                <textarea id="table-note" rows="2" maxlength="500" placeholder="可选。这里只显示你手动补充的内容；自动说明由「显示自动表注」控制。"></textarea>
+              </div>
+            </div>
+          </section>
+
+          <p class="preview-help"><svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg><span>点击变量名编辑 · 点击统计数值定位原文</span></p>
+          <div id="table-preview" class="preview-container" tabindex="0" role="region" aria-label="回归表预览"></div>
+          <template id="table-empty-template">
+            <div class="empty-state table-empty">
+              <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#icon-table"></use></svg></span>
+              <strong>等待回归数据</strong>
+              <p>粘贴左侧回归输出并完成解析后，三线表将在这里生成。</p>
+            </div>
+          </template>
+
+          <div class="export-actions" role="group" aria-label="导出">
+            <button id="export-button" class="control export-button primary" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#icon-file"></use></svg><svg class="icon copy-check" aria-hidden="true"><use href="#icon-check"></use></svg><span class="export-command">导出 Word .docx</span><span class="copy-done" aria-hidden="true">已复制</span></button>
+            <button id="export-image-button" class="control export-button" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#icon-image"></use></svg><svg class="icon copy-check" aria-hidden="true"><use href="#icon-check"></use></svg><span class="export-command">导出图片 PNG</span><span class="copy-done" aria-hidden="true">已复制</span></button>
+            <button id="export-latex-button" class="control export-button" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#icon-code"></use></svg><svg class="icon copy-check" aria-hidden="true"><use href="#icon-check"></use></svg><span class="export-command">复制 LaTeX</span><span class="copy-done" aria-hidden="true">已复制</span></button>
+            <button id="export-markdown-button" class="control export-button" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#icon-copy"></use></svg><svg class="icon copy-check" aria-hidden="true"><use href="#icon-check"></use></svg><span class="export-command">复制 Markdown</span><span class="copy-done" aria-hidden="true">已复制</span></button>
+          </div>
+
+          <details id="png-preview-details" class="png-preview" open>
+            <summary><svg class="icon" aria-hidden="true"><use href="#icon-image"></use></svg>导出图片预览（PNG）<svg class="icon disclosure-arrow" aria-hidden="true"><use href="#icon-chevron"></use></svg></summary>
+            <div class="png-preview-body" id="png-preview-body" hidden>
+              <div id="png-preview-canvas" class="png-preview-canvas"></div>
+              <p class="png-preview-note">点击图片可放大；预览与导出使用同一绘制逻辑，导出为 3 倍分辨率。</p>
+            </div>
+          </details>
+        </section>
+      </div>
+    </section>
+
+    <section id="view-guide" class="view" hidden aria-labelledby="guide-title">
+      <header class="view-lead">
+        <div><p class="eyebrow">Guide / Workflow</p><h1 id="guide-title">四步完成回归结果整理与导出</h1><p>从粘贴原始输出到导出论文表格，逐项核对统计结果。</p></div>
+      </header>
+      <div class="guide-layout">
+        <div class="guide-flow">
+          <div class="privacy-badges"><span><svg class="icon" aria-hidden="true"><use href="#icon-bolt"></use></svg>本地解析</span><span><svg class="icon" aria-hidden="true"><use href="#icon-offline"></use></svg>无网络请求</span><span><svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg>学术三线表</span></div>
+          <ol class="guide-steps">
+            <li class="glass spot"><span class="guide-node" aria-hidden="true"></span><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#icon-clipboard"></use></svg></span><div><h2><span class="idx" aria-hidden="true">01</span>粘贴回归输出</h2><p>粘贴完整的英文单模型输出，最多 200 KB、50 个系数项。</p>
+              <ul><li><b>Stata</b> · 标准单方程系数表（如 regress、Logit/Probit、计数与生存模型）</li><li><b>Python</b> · statsmodels 标准回归摘要</li><li><b>R</b> · summary(lm/glm) 单模型结构</li></ul></div></li>
+            <li class="glass spot"><span class="guide-node" aria-hidden="true"></span><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#icon-wand"></use></svg></span><div><h2><span class="idx" aria-hidden="true">02</span>解析并生成表格</h2><p>点击解析按钮，识别统计软件与模型类型，提取系数、标准误、t/z 值和 p 值，并生成三线表。</p></div></li>
+            <li class="glass spot"><span class="guide-node" aria-hidden="true"></span><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#icon-inspect"></use></svg></span><div><h2><span class="idx" aria-hidden="true">03</span>核对三线表</h2><p>点击表中数字可定位原文对应行，也可直接修改变量的显示名称。在「调整展示」修改表题、小数位（0–6）及表注，或开启严格模式。</p></div></li>
+            <li class="glass spot"><span class="guide-node" aria-hidden="true"></span><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#icon-export"></use></svg></span><div><h2><span class="idx" aria-hidden="true">04</span>导出</h2><p>导出可编辑的 Word（.docx）或 3 倍分辨率的 PNG，也可以复制 LaTeX 或 Markdown 表格。Word 与 PNG 使用白底黑字的学术排版。</p></div></li>
+          </ol>
+        </div>
+        <article class="glass guide-example">
+          <h2><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg></span>示例：从回归输出到三线表</h2>
+          <div class="example-stage">
+            <h3><span class="idx">1</span>输入回归输出 <small>（以 Stata 为例）</small></h3>
+            <div class="demo-editor"><div class="editor-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span></div><pre id="guide-source" tabindex="0" aria-label="Stata 示例原文节选"></pre></div>
+          </div>
+          <div class="example-arrow" aria-hidden="true">↓</div>
+          <div class="example-stage">
+            <h3><span class="idx">2</span>解析并生成三线表</h3>
+            <p id="guide-result" class="example-result"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg><span></span></p>
+          </div>
+          <div class="example-arrow" aria-hidden="true">↓</div>
+          <div class="example-stage">
+            <h3><span class="idx">3</span>核对并导出</h3>
+            <div id="guide-table" class="demo-paper" tabindex="0" role="region" aria-label="示例三线表"></div>
+            <ul class="example-formats" aria-label="可用导出格式"><li><svg class="icon" aria-hidden="true"><use href="#icon-file"></use></svg>Word .docx</li><li><svg class="icon" aria-hidden="true"><use href="#icon-image"></use></svg>PNG（3×）</li><li><svg class="icon" aria-hidden="true"><use href="#icon-code"></use></svg>LaTeX</li><li><svg class="icon" aria-hidden="true"><use href="#icon-copy"></use></svg>Markdown</li></ul>
+          </div>
+        </article>
+      </div>
+      <aside class="glass data-panel">
+        <h2><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg></span>关于数据</h2>
+        <p>解析与导出在浏览器本地完成。文本只保存在当前会话内存中，不上传、不持久化，刷新页面后历史记录会清空。</p>
+        <div class="privacy-badges"><span><svg class="icon" aria-hidden="true"><use href="#icon-bolt"></use></svg>本地解析</span><span><svg class="icon" aria-hidden="true"><use href="#icon-offline"></use></svg>无网络请求</span><span><svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg>学术三线表</span></div>
+      </aside>
+    </section>
+
+    <section id="view-history" class="view" hidden aria-labelledby="history-title">
+      <header class="view-lead">
+        <div><p class="eyebrow">History / Sessions</p><h1 id="history-title">历史记录与快速重开</h1><p>记录仅保存在当前会话内存中，刷新页面后自动清除。</p></div>
+        <p class="privacy-pill"><svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg>当前会话内存 · 不上传、不写入存储</p>
+      </header>
+      <div class="history-layout">
+        <aside class="glass history-overview" aria-labelledby="session-title">
+          <h2 id="session-title"><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg></span>会话概览</h2>
+          <div class="session-metrics" aria-live="polite">
+            <div><strong id="history-count">0</strong><span>本次会话记录</span></div>
+            <div><strong id="history-reopen-count">0</strong><span>可重新打开</span></div>
+          </div>
+          <ul class="session-summary">
+            <li><svg class="icon" aria-hidden="true"><use href="#icon-device"></use></svg><div><strong>本地会话</strong><small>记录只保留在当前浏览器会话内</small></div></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#icon-cloud"></use></svg><div><strong>无上传</strong><small>原文、表格和记录都在本地处理</small></div></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#icon-history"></use></svg><div><strong>可重新打开</strong><small>恢复当时的原文、展示参数和结果</small></div></li>
+          </ul>
+          <p class="history-tip"><svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg><span>需要长期保存时，请先导出表格或复制结果。</span></p>
+        </aside>
+        <div class="glass history-panel">
+          <div class="panel-head"><h2>会话记录</h2><button id="history-clear" class="control danger" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg>清空历史记录</button></div>
+          <ul id="history-list" class="history-list"></ul>
+          <div id="history-empty" class="history-empty" hidden>
+            <div class="empty-illustration" aria-hidden="true"><span></span><span></span><span><svg class="icon" aria-hidden="true"><use href="#icon-table"></use></svg></span></div>
+            <h3>暂无历史记录</h3><p>完成一次解析后，记录会显示在这里。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-faq" class="view" hidden aria-labelledby="faq-title">
+      <header class="view-lead">
+        <div><p class="eyebrow">FAQ / Help</p><h1 id="faq-title">常见问题与使用说明</h1><p>了解支持的统计输出、严格模式、导出格式和数据隐私。</p></div>
+        <p class="privacy-pill safe"><svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg>无网络请求 · CSP connect-src 'none'</p>
+      </header>
+      <div class="faq-layout">
+        <nav class="glass faq-index" aria-labelledby="faq-index-title">
+          <h2 id="faq-index-title"><svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg>快速索引</h2>
+          <div class="faq-index-links">
+            <span class="faq-indicator" aria-hidden="true"></span>
+            <a href="#faq-support" aria-current="location"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg>支持范围</a>
+            <a href="#faq-p-value"><svg class="icon" aria-hidden="true"><use href="#icon-percent"></use></svg>p 值显示</a>
+            <a href="#faq-strict"><svg class="icon" aria-hidden="true"><use href="#icon-sliders"></use></svg>严格模式</a>
+            <a href="#faq-privacy"><svg class="icon" aria-hidden="true"><use href="#icon-lock"></use></svg>数据隐私</a>
+            <a href="#faq-export"><svg class="icon" aria-hidden="true"><use href="#icon-image"></use></svg>导出样式</a>
+            <a href="#faq-history"><svg class="icon" aria-hidden="true"><use href="#icon-clock"></use></svg>历史记录</a>
+          </div>
+        </nav>
+        <div class="glass faq-list">
+          <details id="faq-support" class="faq-card spot" open>
+            <summary><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#icon-device"></use></svg></span><h2>支持哪些统计软件的输出？</h2><svg class="icon disclosure-arrow" aria-hidden="true"><use href="#icon-chevron"></use></svg></summary>
+            <div class="faq-answer"><p>标准英文 Stata 单方程系数表（regress、Logit/Probit、计数与生存模型等）、Python statsmodels 标准回归摘要、R summary(lm/glm) 单模型结构。请粘贴完整输出（含表头与统计信息），截取片段可能导致识别失败。</p></div>
+          </details>
+          <details id="faq-p-value" class="faq-card spot" open>
+            <summary><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#icon-percent"></use></svg></span><h2>为什么有的 p 值显示为 0.000？</h2><svg class="icon disclosure-arrow" aria-hidden="true"><use href="#icon-chevron"></use></svg></summary>
+            <div class="faq-answer"><p>那是因为原文按三位小数打印、真实 p 值小于 0.0005。RegTab 只整理原文中明确存在的数字，不恢复已丢失的精度。显著性星号按原文打印的 p 值判定。</p></div>
+          </details>
+          <details id="faq-strict" class="faq-card spot" open>
+            <summary><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#icon-sliders"></use></svg></span><h2>严格模式是什么？</h2><svg class="icon disclosure-arrow" aria-hidden="true"><use href="#icon-chevron"></use></svg></summary>
+            <div class="faq-answer"><p>默认星号按原文打印值判定（* p&lt;0.10、** p&lt;0.05、*** p&lt;0.01）。开启严格模式后，当 p 值的打印精度跨越某一显著性阈值时不给星，并给出提醒。表注会注明当前判定规则。</p></div>
+          </details>
+          <details id="faq-privacy" class="faq-card spot">
+            <summary><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#icon-lock"></use></svg></span><h2>我的数据会被上传吗？</h2><svg class="icon disclosure-arrow" aria-hidden="true"><use href="#icon-chevron"></use></svg></summary>
+            <div class="faq-answer"><p>不会。解析与导出全部在浏览器本地完成，页面无任何网络请求（CSP connect-src 'none'）。</p></div>
+          </details>
+          <details id="faq-export" class="faq-card spot">
+            <summary><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#icon-image"></use></svg></span><h2>导出的 Word/PNG 会带上页面配色吗？</h2><svg class="icon disclosure-arrow" aria-hidden="true"><use href="#icon-chevron"></use></svg></summary>
+            <div class="faq-answer"><p>不会。导出产物始终是白底黑字的学术表格样式，与页面主题无关。</p></div>
+          </details>
+          <details id="faq-history" class="faq-card spot">
+            <summary><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#icon-clock"></use></svg></span><h2>历史记录存在哪里？</h2><svg class="icon disclosure-arrow" aria-hidden="true"><use href="#icon-chevron"></use></svg></summary>
+            <div class="faq-answer"><p>仅保存在当前会话内存中，不上传、不写入任何存储。刷新页面后自动清除。需要跨会话保存请先联系项目负责人确认方案。</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>RegTab 只整理原文中明确存在的数字，不执行回归，不评价模型设定，也不恢复已丢失的精度。</p>
+    <p>无网络请求 · CSP connect-src 'none'</p>
+  </footer>
+
+  <dialog id="history-confirm" aria-labelledby="history-confirm-title" aria-describedby="history-confirm-text">
+    <form method="dialog">
+      <span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg></span>
+      <h2 id="history-confirm-title">清空历史记录？</h2>
+      <p id="history-confirm-text">当前会话中的记录将全部删除。</p>
+      <div class="dialog-actions"><button class="control" value="cancel" autofocus>取消</button><button class="control danger" value="clear">清空记录</button></div>
+    </form>
+  </dialog>
+  <dialog id="png-preview-dialog" class="image-dialog" aria-labelledby="png-preview-dialog-title">
+    <div class="image-dialog-frame">
+      <div class="image-dialog-head">
+        <h2 id="png-preview-dialog-title">图片预览</h2>
+        <form method="dialog"><button class="image-dialog-close" aria-label="关闭放大预览"><svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg></button></form>
+      </div>
+      <div id="png-preview-dialog-canvas" class="image-dialog-canvas"></div>
+      <p class="image-dialog-note">放大预览按 2 倍分辨率绘制；实际导出文件为 3 倍分辨率。</p>
+    </div>
+  </dialog>
+  <dialog id="example-dialog" class="image-dialog example-dialog" aria-labelledby="example-dialog-title" aria-describedby="example-dialog-note">
+    <div class="example-dialog-frame">
+      <div class="example-dialog-head">
+        <form method="dialog"><button class="image-dialog-close" aria-label="关闭示例"><svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg></button></form>
+        <h2 id="example-dialog-title">查看回归输出示例</h2>
+      </div>
+      <div class="example-tabs" role="tablist" aria-label="示例统计软件">
+        <button id="example-tab-stata" type="button" role="tab" data-example-source="stata" aria-selected="true" aria-controls="example-panel">Stata</button>
+        <button id="example-tab-python" type="button" role="tab" data-example-source="python" aria-selected="false" aria-controls="example-panel" tabindex="-1">Python</button>
+        <button id="example-tab-r" type="button" role="tab" data-example-source="r" aria-selected="false" aria-controls="example-panel" tabindex="-1">R</button>
+      </div>
+      <div class="example-panel" id="example-panel" role="tabpanel" aria-labelledby="example-tab-stata" tabindex="0">
+        <div class="example-meta"><strong id="example-title">Stata · regress OLS</strong><span id="example-counter" aria-live="polite">1 / 3</span></div>
+        <pre class="example-code" tabindex="0" aria-label="示例回归输出"><code id="example-text"></code></pre>
+      </div>
+      <div class="example-dialog-actions">
+        <button id="example-prev" class="control example-step" type="button" aria-label="上一个示例"><svg class="icon" aria-hidden="true"><use href="#icon-chevron-left"></use></svg><span>上一个</span></button>
+        <span class="example-dialog-note" id="example-dialog-note">示例仅用于展示输出结构</span>
+        <button id="example-next" class="control example-step" type="button" aria-label="下一个示例"><span>下一个</span><svg class="icon" aria-hidden="true"><use href="#icon-chevron-right"></use></svg></button>
+      </div>
+    </div>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

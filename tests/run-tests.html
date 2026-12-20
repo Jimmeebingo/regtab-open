@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RegTab 本地测试</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 24px; max-width: 960px; }
+    h1 { font-size: 20px; }
+    .passed { color: #157f3d; }
+    .failed { color: #b42318; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; vertical-align: top; }
+    th { background: #f2f4f7; }
+    .summary { margin: 12px 0; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>RegTab 核心功能测试</h1>
+  <p class="summary" id="summary">运行中……</p>
+  <table id="results">
+    <thead><tr><th>#</th><th>用例</th><th>结果</th><th>说明</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <script type="module" src="./tests.js"></script>
+</body>
+</html>
